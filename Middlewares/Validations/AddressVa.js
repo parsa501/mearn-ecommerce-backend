@@ -1,22 +1,4 @@
-
-import {
-  body,
-  param,
-  query,
-  validationResult,
-} from "express-validator";
-
-import { HandleERROR } from "vanta-api";
-
-const validate = (req, res, next) => {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) {
-    return next(new HandleERROR(errors.array()[0].msg, 400));
-  }
-
-  next();
-};
+import { body, param, query } from "express-validator";
 
 const allowedFields = [
   "title",
@@ -40,12 +22,10 @@ const validateAllowedFields = (req, res, next) => {
   );
 
   if (invalidFields.length) {
-    return next(
-      new HandleERROR(
-        `Invalid or unauthorized fields: ${invalidFields.join(", ")}`,
-        400,
-      ),
-    );
+    return res.status(400).json({
+      success: false,
+      message: `Invalid or unauthorized fields: ${invalidFields.join(", ")}`,
+    });
   }
 
   next();
@@ -53,7 +33,10 @@ const validateAllowedFields = (req, res, next) => {
 
 const validateBodyNotEmpty = (req, res, next) => {
   if (!req.body || Object.keys(req.body).length === 0) {
-    return next(new HandleERROR("Request body cannot be empty", 400));
+    return res.status(400).json({
+      success: false,
+      message: "Request body cannot be empty",
+    });
   }
 
   next();
@@ -63,10 +46,7 @@ const stringField = (field, message, maxLength, required = false) => {
   const validator = body(field);
 
   if (required) {
-    validator
-      .notEmpty()
-      .withMessage(message)
-      .bail();
+    validator.notEmpty().withMessage(message).bail();
   } else {
     validator.optional();
   }
@@ -83,12 +63,7 @@ const stringField = (field, message, maxLength, required = false) => {
 const addressFields = (required = false) => [
   stringField("title", "Title is required", 50),
 
-  stringField(
-    "recipientName",
-    "Recipient name is required",
-    100,
-    required,
-  ),
+  stringField("recipientName", "Recipient name is required", 100, required),
 
   body("phoneNumber")
     .if((value) => value !== undefined)
@@ -128,10 +103,7 @@ const addressFields = (required = false) => [
     .withMessage("Location must be an object")
     .bail()
     .custom((location) => {
-      if (
-        location.type !== undefined &&
-        location.type !== "Point"
-      ) {
+      if (location.type !== undefined && location.type !== "Point") {
         throw new Error("Location type must be Point");
       }
 
@@ -141,14 +113,10 @@ const addressFields = (required = false) => [
         !Array.isArray(coordinates) ||
         coordinates.length !== 2 ||
         !coordinates.every(
-          (value) =>
-            typeof value === "number" &&
-            Number.isFinite(value),
+          (value) => typeof value === "number" && Number.isFinite(value),
         )
       ) {
-        throw new Error(
-          "Location must contain valid longitude and latitude",
-        );
+        throw new Error("Location must contain valid longitude and latitude");
       }
 
       const [longitude, latitude] = coordinates;
@@ -176,21 +144,16 @@ const addressFields = (required = false) => [
 export const createAddressValidator = [
   validateAllowedFields,
   ...addressFields(true),
-  validate,
 ];
 
 export const updateAddressValidator = [
   validateBodyNotEmpty,
   validateAllowedFields,
   ...addressFields(false),
-  validate,
 ];
 
 export const addressIdValidator = [
-  param("id")
-    .isMongoId()
-    .withMessage("Invalid address ID"),
-  validate,
+  param("id").isMongoId().withMessage("Invalid address ID"),
 ];
 
 export const addressQueryValidator = [
@@ -204,15 +167,7 @@ export const addressQueryValidator = [
     .isInt({ min: 1, max: 100 })
     .withMessage("Limit must be between 1 and 100"),
 
-  query("sort")
-    .optional()
-    .isString()
-    .withMessage("Sort must be a string"),
+  query("sort").optional().isString().withMessage("Sort must be a string"),
 
-  query("fields")
-    .optional()
-    .isString()
-    .withMessage("Fields must be a string"),
-
-  validate,
+  query("fields").optional().isString().withMessage("Fields must be a string"),
 ];
