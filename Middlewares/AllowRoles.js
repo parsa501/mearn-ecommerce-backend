@@ -1,5 +1,10 @@
+
 const allowRoles = (...roles) => {
   return (req, res, next) => {
+    if (req.user.role === "superAdmin") {
+      return next();
+    }
+
     const role = roles.find((item) => item === req.user.role);
 
     if (!role) {
