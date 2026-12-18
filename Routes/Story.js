@@ -18,7 +18,7 @@ import {
 import isLogin from "../Middlewares/IsLogin.js";
 import allowRoles from "../Middlewares/AllowRoles.js";
 import exportValidation from "../Middlewares/ExportValidation.js";
-import upload from "../Middlewares/Upload.js";
+import upload from "../Utils/Upload.js";
 
 const storyRouter = Router();
 
