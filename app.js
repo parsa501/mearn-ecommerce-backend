@@ -40,6 +40,8 @@ import userActivityRouter from "./Routes/UserActivity.js";
 import searchRouter from "./Routes/Search.js";
 import ticketRouter from "./Routes/Ticket.js";
 import reportRouter from "./Routes/Report.js";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./Swagger/swagger.js";
 const __filename = fileURLToPath(import.meta.url);
 export const __dirname = path.dirname(__filename);
 const app = express();
@@ -47,8 +49,10 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 app.use(morgan("dev"));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/uploads", express.static("Public/Uploads"));
 app.use(exportToken);
+
 
 app.use("/api/upload", uploadRouter);
 app.use("/api/auth", authRouter);
