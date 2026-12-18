@@ -1,22 +1,22 @@
 import swaggerJsdoc from "swagger-jsdoc";
 
-const options = {
+const swaggerOptions = {
   definition: {
-    openapi: "3.0.0",
+    openapi: "3.0.3",
     info: {
       title: "MERN E-Commerce API",
       version: "1.0.0",
-      description: "API documentation for a multi-vendor e-commerce platform",
+      description: "API Documentation for MERN Multi-Vendor E-Commerce",
     },
     servers: [
       {
-        url: "http://localhost:5000/api",
-        description: "Local Development Server",
+        url: "http://localhost:5000",
+        description: "Local Server",
       },
     ],
     components: {
       securitySchemes: {
-        BearerAuth: {
+        bearerAuth: {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
@@ -27,6 +27,6 @@ const options = {
   apis: ["./Routes/*.js"],
 };
 
-const swaggerSpec = swaggerJsdoc(options);
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
 export default swaggerSpec;
